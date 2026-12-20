@@ -56,6 +56,7 @@ To rebuild the prompts instead, download `shadowpa0327/NemoChonk-Nano-QAD-SelfOu
 3. Run the full rollout: `sbatch scripts/rollout.sbatch`. Use the tok/s lines from the smoke log to estimate the time.
 4. Package: `.venv/bin/python scripts/package.py --rollouts data/rollouts --out data/muse_rollouts`.
    It refuses incomplete input unless you pass `--partial`.
+   Conversations where the model called a tool are dropped (about 1.3% in the smoke test); `--keep-tool-calls` keeps them.
 5. Publish: `.venv/bin/python scripts/publish.py data/muse_rollouts <owner>/<name>`. It creates a private dataset
    and fails if the name exists. The rollouts have no dataset card yet.
 

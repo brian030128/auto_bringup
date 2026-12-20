@@ -1,8 +1,13 @@
-"""Rollout shards (jsonl) -> parquet dataset + stats. Refuses incomplete input unless --partial."""
+"""Rollout shards (jsonl) -> parquet dataset + stats. Refuses incomplete input unless --partial.
+
+Conversations with a tool call (a message to anyone but "self", "user" or "commentary") are dropped and counted in
+stats as dropped_tool_call: no tools were run, so the model stopped there without an answer. --keep-tool-calls keeps them.
+"""
 import argparse, collections, glob, json, os
 import numpy as np, pyarrow as pa, pyarrow.parquet as pq
 ap = argparse.ArgumentParser(); ap.add_argument("--rollouts", required=True); ap.add_argument("--prompts", default="data/prompts")
-ap.add_argument("--out", required=True); ap.add_argument("--partial", action="store_true"); a = ap.parse_args()
+ap.add_argument("--out", required=True); ap.add_argument("--partial", action="store_true")
+ap.add_argument("--keep-tool-calls", action="store_true"); a = ap.parse_args()
 S, I, L = pa.string(), pa.int32(), pa.list_
 SCHEMA = pa.schema([("id", S), ("source", S), ("subset", S), ("reasoning_effort", S), ("truncated", pa.bool_()), ("stopped_early", S),
     ("num_user_turns", I), ("messages", L(pa.struct([("role", S), ("content", S), ("reasoning_content", S)]))),
@@ -26,6 +31,8 @@ for split in ("train", "heldout"):
             p = want[r["id"]]; seen.add(r["id"])
             sent = [m["content"] for m in r["messages"] if m["role"] != "assistant"]
             assert sent == [m["content"] for m in p["messages"]][:len(sent)], r["id"]
+            if not a.keep_tool_calls and any(o["recipient"] != "commentary" for t in r["turns"] for o in t["other_messages"]):
+                c["dropped_tool_call"] += 1; continue
             prev = []
             for t in r["turns"]:
                 assert t["prompt_token_ids"][:len(prev)] == prev and t["completion_token_ids"], r["id"]
