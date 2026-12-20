@@ -20,7 +20,7 @@ if mode == "vllm":
     json.dump(res, open(f, "w"))
 else:
     import torch; from transformers import AutoModelForImageTextToText
-    m = AutoModelForImageTextToText.from_pretrained("models/Muse-Glimmer-1.5-30B", dtype=torch.bfloat16, device_map="cuda").eval()
+    m = AutoModelForImageTextToText.from_pretrained("models/Muse-Glimmer-1.5-30B", dtype=torch.bfloat16).to("cuda").eval()
     for r in json.load(open(f)):
         ids = torch.tensor([r["ids"]]).cuda()
         with torch.no_grad(): lg = m(input_ids=ids).logits[0, r["n"]-1:-1].float().log_softmax(-1)
