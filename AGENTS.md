@@ -83,6 +83,9 @@ sacct -j <jobid> -o jobid,state,exitcode,elapsed,maxrss
 wallet GOV113008                                       # SU balance
 ```
 
+- **Combine small jobs.** `8gpus` runs at most 4 jobs per user, whatever their size, and other sessions
+  share that limit. Run several one-GPU tasks as one multi-GPU job (up to 8 GPUs), for example with
+  `scripts/rollout_multi.sbatch`. Larger jobs need that many free GPUs on one node.
 - Priority is almost entirely fairshare, which is set by the account. Shorter walltime does not raise
   priority, but it helps a job get backfilled.
 - Write unattended batch scripts. Do not hold an allocation with `sleep infinity` while waiting.

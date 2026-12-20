@@ -10,13 +10,15 @@
 #SBATCH --requeue
 #SBATCH --open-mode=append
 #SBATCH -o logs/%x_%A_%a.out
+# WORKER is set by rollout_multi.sbatch, which runs several of these on one node.
 # env: OUT (output dir), CONC (concurrency), EXTRA (extra rollout.py args), AFTER (command run while the server is still up)
 set -uo pipefail
 cd "${SLURM_SUBMIT_DIR:?submit with sbatch from the repo root}" || exit 1
 export PATH=$PWD/.venv/bin:$PATH HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 PYTHONUNBUFFERED=1
-export VLLM_CACHE_ROOT=/tmp/$USER-vllm-$SLURM_JOB_ID
+ID=$SLURM_JOB_ID${WORKER:+_$WORKER}
+export VLLM_CACHE_ROOT=/tmp/$USER-vllm-$ID
 M=$PWD/models/Muse-Glimmer-1.5-30B; OUT=${OUT:-data/rollouts}; CONC=${CONC:-256}
-export PORT=$((20000 + SLURM_JOB_ID % 20000)); L=logs/server_${SLURM_JOB_ID}.log
+export PORT=$((20000 + (SLURM_JOB_ID * 8 + ${WORKER:-0}) % 12000)); L=logs/server_$ID.log
 echo "== $(date) $(hostname) job $SLURM_JOB_ID restart ${SLURM_RESTART_COUNT:-0}"; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 vllm serve $M --served-model-name muse --host 127.0.0.1 --port $PORT --dtype bfloat16 --max-model-len 131072 \
   --max-num-seqs $CONC --gpu-memory-utilization 0.90 --generation-config vllm --limit-mm-per-prompt '{"image":0,"video":0}' \
