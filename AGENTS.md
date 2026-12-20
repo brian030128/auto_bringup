@@ -95,11 +95,11 @@ wallet GOV113008                                       # SU balance
 - Use a separate build directory per job (include `$SLURM_JOB_ID`); concurrent builds in the same
   directory corrupt each other.
 
-## Existing sbatch scripts need porting
+## Running the pipeline
 
-`scripts/rollout.sbatch` and `scripts/smoke.sbatch` were written for another cluster. Their
-partition, account and `cd` path do not exist here, so they will not run as is. Change all three
-before submitting. Also check the vLLM memory and concurrency settings against the H200.
+`scripts/rollout.sbatch` and `scripts/smoke.sbatch` are set up for Nano4. Submit them from the repo
+root. `CONC` defaults to 256 for the H200 (it was 512 on a 275 GB B300). See `HANDOFF.md` for the
+pipeline steps; its "Change before running" section is already done here.
 
 ## GB200 (only if the user asks)
 
