@@ -10,6 +10,17 @@ Background and measurements: `~/GB200.md`. Where the two disagree, this file win
 2. **GPUs: use H200**, partition `8gpus` by default. Do not use GB200 unless the user asks for it.
 3. **No heavy CPU work on the login node.** Submit it through Slurm.
 4. **Always set `--mem`, `-c` and `-t`.** Keep them close to what the job needs.
+5. **Don't waste GPUs.** Request only the GPUs the job will keep busy, and release them when it ends.
+
+## Don't waste GPUs
+
+- Start with one GPU. Request more only when the code uses them.
+- Do downloads, environment setup and input checks before the GPU job where they are light enough for
+  the login node. Do not leave a GPU idle while they run.
+- Test on a small input with a short `-t` before a long run or a large job array.
+- Make scripts exit on failure, and stop background servers on exit, so a dead job frees its GPU.
+- Check `nvidia-smi` early in a run. If the GPU sits idle, fix or cancel your job.
+- Make long runs resumable so a timeout or requeue does not repeat finished work.
 
 ## Login node
 
@@ -52,8 +63,8 @@ Pick the partition by total GPU count:
   stay pending (`QOSMinGRES`). Use `8gpus` with a short `-t` instead.
 - **`taide` partition:** our account is allowed, but all 5 nodes were down when checked on
   2026-12-20. Check `sinfo -p taide` before using it.
-- CPU-only work has no confirmed partition for this account. Run it in an `8gpus` job with one GPU,
-  ideally alongside work that needs the GPU.
+- This account has no CPU-only partition. Run heavy CPU work in an `8gpus` job with one GPU, keep it
+  short, and combine it with work that needs the GPU where possible.
 
 Before submitting, check the account, partition and resources:
 
