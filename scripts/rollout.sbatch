@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH -J muse-rollout
-#SBATCH -p g3
-#SBATCH -A abdelfattah
+#SBATCH -p 8gpus
+#SBATCH -A gov113008
 #SBATCH -N 1
 #SBATCH --gres=gpu:1
 #SBATCH -c 12
@@ -12,10 +12,10 @@
 #SBATCH -o logs/%x_%A_%a.out
 # env: OUT (output dir), CONC (concurrency), EXTRA (extra rollout.py args), AFTER (command run while the server is still up)
 set -uo pipefail
-cd /home/cc2869/brianchan/auto_bringup
+cd "${SLURM_SUBMIT_DIR:?submit with sbatch from the repo root}" || exit 1
 export PATH=$PWD/.venv/bin:$PATH HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 PYTHONUNBUFFERED=1
 export VLLM_CACHE_ROOT=/tmp/$USER-vllm-$SLURM_JOB_ID
-M=$PWD/models/Muse-Glimmer-1.5-30B; OUT=${OUT:-data/rollouts}; CONC=${CONC:-512}
+M=$PWD/models/Muse-Glimmer-1.5-30B; OUT=${OUT:-data/rollouts}; CONC=${CONC:-256}
 export PORT=$((20000 + SLURM_JOB_ID % 20000)); L=logs/server_${SLURM_JOB_ID}.log
 echo "== $(date) $(hostname) job $SLURM_JOB_ID restart ${SLURM_RESTART_COUNT:-0}"; nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 vllm serve $M --served-model-name muse --host 127.0.0.1 --port $PORT --dtype bfloat16 --max-model-len 131072 \
