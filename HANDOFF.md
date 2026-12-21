@@ -58,7 +58,7 @@ To rebuild the prompts instead, download `shadowpa0327/NemoChonk-Nano-QAD-SelfOu
    It refuses incomplete input unless you pass `--partial`.
    Conversations where the model called a tool are dropped (about 1.3% in the smoke test); `--keep-tool-calls` keeps them.
 5. Publish: `.venv/bin/python scripts/publish.py data/muse_rollouts <owner>/<name>`. It creates a private dataset
-   and fails if the name exists. The rollouts have no dataset card yet.
+   and fails if the name exists. Write the card first: `.venv/bin/python scripts/rollouts_card.py data/muse_rollouts`.
 
 ## Good to know
 
